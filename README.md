@@ -10,8 +10,9 @@ AndroidX, no Google Play services and no third-party libraries.
   Material You palette sampled from the wallpaper, weather widget and a
   five-icon wrapping app wheel (centre, two side icons and two tiny outer
   icons between the sides and the fixed chevrons) driven by the D-pad, with
-  a three-letter alphabetical wheel beneath the indicator bar (previous,
-  current and next app initials) that scrolls in lockstep with the icons.
+  a three-letter straight alphabet wheel beneath the indicator bar (previous,
+  current and next unique initials; bold 120% centre letter) that rolls only
+  when the app initial changes and stays still when adjacent apps share a letter.
 - **Weather just works**: location is detected automatically from your public
   IP (no API key, no city setup) and the forecast comes from Open-Meteo.
   Multiple IP lookup providers are tried in order, results are cached for

@@ -44,8 +44,10 @@ public class AppWheelView extends View {
     static final float CORE_HEIGHT_DP = 210f;
     static final float VIEW_HEIGHT_DP = 240f;
     private static final float ALPHABET_Y_DP = 222f;
-    private static final float ALPHABET_SPACING_DP = 84f;
+    private static final float ALPHABET_SPACING_DP = 52f;
     private static final char[] ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ#".toCharArray();
+    private static final android.graphics.Typeface ALPHABET_BOLD =
+            android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD);
 
     private final Paint tilePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint iconPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -71,7 +73,8 @@ public class AppWheelView extends View {
     };
 
     private List<AppEntry> apps = new ArrayList<>();
-    private int[] appInitials = new int[0];
+    private int[] appGroups = new int[0];
+    private char[] uniqueLetters = new char[0];
     private IconCache icons;
     private PackageManager packageManager;
     private int current;
@@ -149,10 +152,39 @@ public class AppWheelView extends View {
         return apps.isEmpty() ? null : apps.get(Math.min(current, apps.size() - 1));
     }
 
+    /**
+     * Builds the unique sorted initials and maps each app to its letter group,
+     * so apps that share an initial stay on the same letter instead of
+     * repeating it in the alphabet wheel.
+     */
     private void recomputeInitials() {
-        appInitials = new int[apps.size()];
-        for (int i = 0; i < apps.size(); i++) {
-            appInitials[i] = initialIndex(apps.get(i).label);
+        int n = apps.size();
+        int[] letterOfApp = new int[n];
+        boolean[] present = new boolean[ALPHABET.length];
+        for (int i = 0; i < n; i++) {
+            int letter = initialIndex(apps.get(i).label);
+            letterOfApp[i] = letter;
+            present[letter] = true;
+        }
+        int groups = 0;
+        for (boolean value : present) {
+            if (value) {
+                groups++;
+            }
+        }
+        uniqueLetters = new char[groups];
+        int[] groupOfLetter = new int[ALPHABET.length];
+        int next = 0;
+        for (int letter = 0; letter < ALPHABET.length; letter++) {
+            if (present[letter]) {
+                groupOfLetter[letter] = next;
+                uniqueLetters[next] = ALPHABET[letter];
+                next++;
+            }
+        }
+        appGroups = new int[n];
+        for (int i = 0; i < n; i++) {
+            appGroups[i] = groupOfLetter[letterOfApp[i]];
         }
     }
 
@@ -376,38 +408,58 @@ public class AppWheelView extends View {
     }
 
     /**
-     * Three-letter alphabet wheel below the bold indicator bar (previous,
-     * current, next app initials). It scrolls horizontally in lockstep with
-     * the icon wheel; the centre letter is highlighted and the neighbours fade
-     * toward the edges like a scope dial.
+     * Three-letter alphabet wheel below the bold indicator bar. One letter per
+     * unique initial scrolls in lockstep with the app wheel: apps sharing an
+     * initial keep the wheel steady, and it rolls only when the initial
+     * changes. Letters stay on a straight baseline; the centre letter is 120%
+     * size and bold, with the neighbours closer and slightly faded.
      */
     private void drawAlphabet(Canvas canvas, int w, float base) {
         int count = apps.size();
-        if (count == 0 || appInitials.length != count) {
+        int groups = uniqueLetters.length;
+        if (count == 0 || groups == 0 || appGroups.length != count) {
             return;
         }
         float cx = w / 2f;
         float spacing = Md.dpf(getContext(), ALPHABET_SPACING_DP);
         float centerY = Md.dpf(getContext(), ALPHABET_Y_DP);
 
-        // Keep the nearest app centred; the three visible slots slide by shift
-        // (in [-0.5, 0.5]) so only three letters ever appear at once.
-        int center = Math.round(base);
-        float shift = base - center;
-        int visible = Math.min(3, count);
+        int floor = (int) Math.floor(base);
+        float frac = base - floor;
+        int a0 = WheelIndex.next(floor, count, 0);
+        int a1 = WheelIndex.next(floor + 1, count, 0);
+        int g0 = appGroups[a0];
+        int g1 = appGroups[a1];
+        float gPos;
+        if (groups <= 1) {
+            gPos = 0f;
+        } else if (g0 == g1) {
+            gPos = g0;
+        } else {
+            int delta = (g1 - g0 + groups) % groups;
+            if (delta > groups / 2) {
+                delta -= groups;
+            }
+            gPos = g0 + delta * frac;
+        }
+
+        int centerGroup = Math.round(gPos);
+        float shift = gPos - centerGroup;
 
         float normalSize = sp(11);
-        float activeSize = sp(13);
+        float activeSize = sp(15.6f); // 120% of the previous 13sp centre letter
         alphabetPaint.setTextSize(normalSize);
+        alphabetPaint.setTypeface(Md.MEDIUM);
         Paint.FontMetrics normalFm = alphabetPaint.getFontMetrics();
+        alphabetPaint.setTypeface(ALPHABET_BOLD);
         alphabetPaint.setTextSize(activeSize);
         Paint.FontMetrics activeFm = alphabetPaint.getFontMetrics();
         float normalBaseline = centerY - (normalFm.ascent + normalFm.descent) / 2f;
         float activeBaseline = centerY - (activeFm.ascent + activeFm.descent) / 2f;
 
-        int first = visible == 3 ? -1 : 0;
-        int last = visible == 3 ? 1 : visible - 1;
-        for (int k = first; k <= last; k++) {
+        int[] drawn = new int[3];
+        int drawnCount = 0;
+        for (int k = -1; k <= 1; k++) {
             float dist = k - shift;
             float abs = Math.abs(dist);
             boolean active = k == 0;
@@ -419,17 +471,30 @@ public class AppWheelView extends View {
             if (alpha < 0.04f) {
                 continue;
             }
-            int index = WheelIndex.next(center + k, count, 0);
-            int letter = appInitials[index];
+            int group = WheelIndex.next(centerGroup + k, groups, 0);
+            boolean duplicate = false;
+            for (int i = 0; i < drawnCount; i++) {
+                if (drawn[i] == group) {
+                    duplicate = true;
+                    break;
+                }
+            }
+            if (duplicate) {
+                continue;
+            }
+            drawn[drawnCount++] = group;
+
             float x = cx + dist * spacing;
             if (active) {
+                alphabetPaint.setTypeface(ALPHABET_BOLD);
                 alphabetPaint.setTextSize(activeSize);
                 alphabetPaint.setColor(Md.PRIMARY);
-                canvas.drawText(ALPHABET, letter, 1, x, activeBaseline, alphabetPaint);
+                canvas.drawText(uniqueLetters, group, 1, x, activeBaseline, alphabetPaint);
             } else {
+                alphabetPaint.setTypeface(Md.MEDIUM);
                 alphabetPaint.setTextSize(normalSize);
                 alphabetPaint.setColor(Md.withAlpha(Md.ON_SURFACE, alpha));
-                canvas.drawText(ALPHABET, letter, 1, x, normalBaseline, alphabetPaint);
+                canvas.drawText(uniqueLetters, group, 1, x, normalBaseline, alphabetPaint);
             }
         }
     }
