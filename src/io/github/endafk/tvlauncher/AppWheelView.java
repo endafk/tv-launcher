@@ -27,14 +27,11 @@ import android.view.View;
 import android.view.animation.DecelerateInterpolator;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 /**
- * The custom three-up app scroll: a wrapping carousel of app tiles driven by
- * the D-pad. It is the one deliberate exception to the Material widgets; the
- * rail around it stays a Material 3 surface.
+ * The custom five-up app scroll (centre, two side icons and two tiny outer
+ * icons): a wrapping carousel of app tiles driven by the D-pad.
  */
 public class AppWheelView extends View {
     private static final long REPEAT_DELAY = 300;
@@ -314,10 +311,6 @@ public class AppWheelView extends View {
         float base = current + animOffset;
         int floor = (int) Math.floor(base);
         float frac = base - floor;
-        Set<Integer> seen = new HashSet<>();
-        float centerX = cx;
-        float centerSize = baseSize;
-        boolean centerDrawn = false;
 
         for (int k = -3; k <= 3; k++) {
             float dist = k - frac;
@@ -326,29 +319,21 @@ public class AppWheelView extends View {
                 continue;
             }
             int index = WheelIndex.next(floor + k, apps.size(), 0);
-            if (!seen.add(index)) {
-                continue;
-            }
             AppEntry app = apps.get(index);
-            float scale = 1f - 0.34f * Math.min(2f, abs);
+            float scale = 1f - 0.33f * Math.min(2f, abs);
             float alpha;
             if (abs <= 1f) {
                 alpha = 1f;
             } else if (abs <= 2f) {
-                alpha = 1f - 0.35f * (abs - 1f);
+                alpha = 1f - 0.15f * (abs - 1f);
             } else {
-                alpha = Math.max(0f, 0.65f * (2.8f - abs) / 0.8f);
+                alpha = Math.max(0f, 0.85f * (2.8f - abs) / 0.8f);
             }
             if (alpha < 0.05f) {
                 continue;
             }
             float size = baseSize * scale;
             float x = cx + slotOffset(dist, spacing);
-            if (abs < 0.01f) {
-                centerX = x;
-                centerSize = size;
-                centerDrawn = true;
-            }
             drawTile(canvas, app, x, cy, size, alpha, abs < 0.5f);
         }
 
