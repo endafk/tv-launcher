@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Material 3 dark baseline roles (the runtime palette is sampled from the wallpaper). -->
+    <color name="surface">#FF141218</color>
+    <color name="surface_container_low">#FF1D1B20</color>
+    <color name="surface_container">#FF211F26</color>
+    <color name="surface_container_high">#FF2B2930</color>
+    <color name="surface_container_highest">#FF36343B</color>
+    <color name="on_surface">#FFE6E0E9</color>
+    <color name="on_surface_variant">#FFCAC4D0</color>
+    <color name="outline">#FF938F99</color>
+    <color name="outline_variant">#FF49454F</color>
+    <color name="primary">#FFD0BCFF</color>
+    <color name="on_primary">#FF381E72</color>
+    <color name="primary_container">#FF4F378B</color>
+    <color name="on_primary_container">#FFEADDFF</color>
+    <color name="tertiary">#FFEFB8C8</color>
+    <color name="secondary_container">#FF4A4458</color>
+    <color name="on_secondary_container">#FFE8DEF8</color>
+    <color name="bg_dark">#FF0F0D13</color>
+</resources>
