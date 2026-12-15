@@ -40,7 +40,9 @@ public class AppWheelView extends View {
     private static final long REPEAT_DELAY = 300;
     private static final long REPEAT_INTERVAL = 120;
     private static final float SPACING_DP = 165f;
-    private static final float OUTER_DP = 280f;
+    // Outer icon centre offset from the middle: ~20dp from its side icon and
+    // ~40dp from the chevron (closer to the side icon, roughly 1:2).
+    private static final float OUTER_DP = 253f;
     private static final float TILE_DP = 140f;
 
     private final Paint tilePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
