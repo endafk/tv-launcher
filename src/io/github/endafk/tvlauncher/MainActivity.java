@@ -194,8 +194,9 @@ public class MainActivity extends Activity {
         wheelView = new AppWheelView(this);
         wheelView.setApps(apps, iconCache, getPackageManager());
         int wheelW = Md.dp(this, 720);
-        addAt(wheelView, (screenW - wheelW) / 2, screenH - edge - Md.dp(this, 210),
-                wheelW, Md.dp(this, 210));
+        addAt(wheelView, (screenW - wheelW) / 2,
+                screenH - edge - Md.dp(this, AppWheelView.CORE_HEIGHT_DP),
+                wheelW, Md.dp(this, AppWheelView.VIEW_HEIGHT_DP));
 
         setContentView(root);
         root.post(wheelView::requestFocus);

@@ -37,10 +37,15 @@ public class AppWheelView extends View {
     private static final long REPEAT_DELAY = 300;
     private static final long REPEAT_INTERVAL = 120;
     private static final float SPACING_DP = 165f;
-    // Outer icon centre offset from the middle: ~20dp from its side icon and
-    // ~40dp from the chevron (closer to the side icon, roughly 1:2).
-    private static final float OUTER_DP = 253f;
+    // Outer icon centre offset from the middle: the free gap is split 40/60,
+    // giving ~22dp to the side icon and ~34dp to the chevron.
+    private static final float OUTER_DP = 258f;
     private static final float TILE_DP = 140f;
+    static final float CORE_HEIGHT_DP = 210f;
+    static final float VIEW_HEIGHT_DP = 240f;
+    private static final float ALPHABET_Y_DP = 222f;
+    private static final float ALPHABET_SPACING_DP = 84f;
+    private static final char[] ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ#".toCharArray();
 
     private final Paint tilePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint iconPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -53,6 +58,7 @@ public class AppWheelView extends View {
     private final Paint glowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path iconClip = new Path();
     private final TextPaint labelPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final TextPaint alphabetPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
     private final RectF rect = new RectF();
     private final Rect bitmapRect = new Rect();
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -65,6 +71,7 @@ public class AppWheelView extends View {
     };
 
     private List<AppEntry> apps = new ArrayList<>();
+    private int[] appInitials = new int[0];
     private IconCache icons;
     private PackageManager packageManager;
     private int current;
@@ -97,10 +104,13 @@ public class AppWheelView extends View {
         letterPaint.setTextAlign(Paint.Align.CENTER);
         labelPaint.setTextAlign(Paint.Align.CENTER);
         labelPaint.setTypeface(Md.MEDIUM);
+        alphabetPaint.setTextAlign(Paint.Align.CENTER);
+        alphabetPaint.setTypeface(Md.MEDIUM);
     }
 
     public void setApps(List<AppEntry> values, IconCache iconCache, PackageManager pm) {
         apps = values == null ? new ArrayList<>() : new ArrayList<>(values);
+        recomputeInitials();
         icons = iconCache;
         packageManager = pm;
         current = 0;
@@ -137,6 +147,28 @@ public class AppWheelView extends View {
 
     public AppEntry currentApp() {
         return apps.isEmpty() ? null : apps.get(Math.min(current, apps.size() - 1));
+    }
+
+    private void recomputeInitials() {
+        appInitials = new int[apps.size()];
+        for (int i = 0; i < apps.size(); i++) {
+            appInitials[i] = initialIndex(apps.get(i).label);
+        }
+    }
+
+    private static int initialIndex(String label) {
+        if (label == null) {
+            return ALPHABET.length - 1;
+        }
+        String value = label.trim();
+        if (value.isEmpty()) {
+            return ALPHABET.length - 1;
+        }
+        char c = Character.toUpperCase(value.charAt(0));
+        if (c >= 'A' && c <= 'Z') {
+            return c - 'A';
+        }
+        return ALPHABET.length - 1;
     }
 
     private float sp(float value) {
@@ -340,6 +372,66 @@ public class AppWheelView extends View {
         chevronPaint.setColor(Md.withAlpha(Md.ON_SURFACE, isFocused() ? 0.9f : 0.62f));
         chevron(canvas, Md.dpf(getContext(), 30), cy, false);
         chevron(canvas, w - Md.dpf(getContext(), 30), cy, true);
+        drawAlphabet(canvas, w, base);
+    }
+
+    /**
+     * Three-letter alphabet wheel below the bold indicator bar (previous,
+     * current, next app initials). It scrolls horizontally in lockstep with
+     * the icon wheel; the centre letter is highlighted and the neighbours fade
+     * toward the edges like a scope dial.
+     */
+    private void drawAlphabet(Canvas canvas, int w, float base) {
+        int count = apps.size();
+        if (count == 0 || appInitials.length != count) {
+            return;
+        }
+        float cx = w / 2f;
+        float spacing = Md.dpf(getContext(), ALPHABET_SPACING_DP);
+        float centerY = Md.dpf(getContext(), ALPHABET_Y_DP);
+
+        // Keep the nearest app centred; the three visible slots slide by shift
+        // (in [-0.5, 0.5]) so only three letters ever appear at once.
+        int center = Math.round(base);
+        float shift = base - center;
+        int visible = Math.min(3, count);
+
+        float normalSize = sp(11);
+        float activeSize = sp(13);
+        alphabetPaint.setTextSize(normalSize);
+        Paint.FontMetrics normalFm = alphabetPaint.getFontMetrics();
+        alphabetPaint.setTextSize(activeSize);
+        Paint.FontMetrics activeFm = alphabetPaint.getFontMetrics();
+        float normalBaseline = centerY - (normalFm.ascent + normalFm.descent) / 2f;
+        float activeBaseline = centerY - (activeFm.ascent + activeFm.descent) / 2f;
+
+        int first = visible == 3 ? -1 : 0;
+        int last = visible == 3 ? 1 : visible - 1;
+        for (int k = first; k <= last; k++) {
+            float dist = k - shift;
+            float abs = Math.abs(dist);
+            boolean active = k == 0;
+            if (!active && abs > 1.55f) {
+                continue;
+            }
+            float alpha = active ? 1f : Math.max(0f,
+                    Math.min(1f, (1.55f - abs) / 0.55f) * 0.80f);
+            if (alpha < 0.04f) {
+                continue;
+            }
+            int index = WheelIndex.next(center + k, count, 0);
+            int letter = appInitials[index];
+            float x = cx + dist * spacing;
+            if (active) {
+                alphabetPaint.setTextSize(activeSize);
+                alphabetPaint.setColor(Md.PRIMARY);
+                canvas.drawText(ALPHABET, letter, 1, x, activeBaseline, alphabetPaint);
+            } else {
+                alphabetPaint.setTextSize(normalSize);
+                alphabetPaint.setColor(Md.withAlpha(Md.ON_SURFACE, alpha));
+                canvas.drawText(ALPHABET, letter, 1, x, normalBaseline, alphabetPaint);
+            }
+        }
     }
 
     private void drawTile(Canvas canvas, AppEntry app, float x, float y, float size,
