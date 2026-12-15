@@ -10,10 +10,7 @@ import android.view.View;
 
 import java.util.Calendar;
 
-/**
- * Numeral clock in the Pixel style: a dark circular face with the blocky
- * 12/3/6/9 numerals and rounded hands. One tick per second while running.
- */
+/** Analogue Pixel-style clock. */
 public class PixelClockView extends View {
     private final Paint face = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint rim = new Paint(Paint.ANTI_ALIAS_FLAG);

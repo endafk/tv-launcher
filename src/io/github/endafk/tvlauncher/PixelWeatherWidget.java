@@ -10,11 +10,7 @@ import android.graphics.Typeface;
 import android.util.TypedValue;
 import android.view.View;
 
-/**
- * A Pixel Weather-style forecast widget: condition-tinted gradient card, city
- * and condition, feels-like and high/low, a large temperature, and a compact
- * three-hour strip. Drawn with Canvas for the 1 GB TV.
- */
+/** Pixel-style weather card. */
 public class PixelWeatherWidget extends View {
     private final Paint bg = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint border = new Paint(Paint.ANTI_ALIAS_FLAG);

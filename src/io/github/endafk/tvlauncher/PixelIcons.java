@@ -5,7 +5,7 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
 
-/** Canvas-drawn Pixel/Material glyphs, so no icon font or image assets are needed. */
+/** Canvas-drawn Material glyphs. */
 final class PixelIcons {
     static final int GEAR = 0;
     static final int BLUETOOTH = 1;
@@ -96,7 +96,7 @@ final class PixelIcons {
         c.drawPath(p, fill(color));
     }
 
-    /** Draws a WMO weather code glyph inside a square of the given size. */
+    /** Draw a WMO weather-code glyph. */
     static void weather(Canvas c, int code, float cx, float cy, float size, int color, int accent) {
         float r = size * 0.5f;
         if (code == 0) {

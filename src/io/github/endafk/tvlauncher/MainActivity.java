@@ -32,11 +32,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Home screen on the Material 3 / Pixel visual system: the Pixel Weather
- * widget, the At a Glance pill, the Pixel clocks, Continue Watching and the
- * custom three-up app wheel.
- */
+/** Home screen. */
 public class MainActivity extends Activity {
     private static final String TAG = "TVLauncher";
     private static final String EXTRA_WEATHER_CITY = "weather_city";
@@ -77,11 +73,7 @@ public class MainActivity extends Activity {
         }
     };
 
-    /**
-     * Scale the whole design to the display: the layout is authored for a
-     * 1920x1080 logical screen, so 720p, 1080p, 4K and phone screens keep the
-     * same proportions instead of overlapping or clipping.
-     */
+    /** Scale the 1920x1080 layout to the display. */
     @Override
     protected void attachBaseContext(Context base) {
         DisplayMetrics metrics = new DisplayMetrics();
@@ -136,13 +128,13 @@ public class MainActivity extends Activity {
         int edge = Md.dp(this, 64);
         int top = Md.dp(this, 56);
 
-        // Pixel Weather widget, top-left.
+        // Weather, top-left.
         weatherWidget = new PixelWeatherWidget(this);
         weatherWidget.setFocusable(false);
         weatherWidget.setContentDescription("Weather");
         addAt(weatherWidget, edge, top, Md.dp(this, 470), Md.dp(this, 240));
 
-        // Greeting card, top-right: greeting + weather, date below.
+        // Greeting and date, top-right.
         atAGlance = new PixelAtAGlance(this);
         FrameLayout.LayoutParams glanceLp = new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT,
@@ -151,7 +143,7 @@ public class MainActivity extends Activity {
         glanceLp.rightMargin = edge;
         root.addView(atAGlance, glanceLp);
 
-        // Blocky digital clock, top-centre.
+        // Digital clock.
         digitalClock = new TextClock(this);
         digitalClock.setFormat12Hour("HH:mm");
         digitalClock.setFormat24Hour("HH:mm");
@@ -166,12 +158,12 @@ public class MainActivity extends Activity {
         digitalLp.topMargin = top;
         root.addView(digitalClock, digitalLp);
 
-        // Numeral clock, centred between the greeting and the wheel.
+        // Analogue clock.
         int clockSize = Md.dp(this, 320);
         clockView = new PixelClockView(this);
         addAt(clockView, (screenW - clockSize) / 2, Md.dp(this, 168), clockSize, clockSize);
 
-        // Apps for the wheel, and Continue Watching beside it at bottom-right.
+        // Apps and Continue Watching.
         List<AppEntry> apps = AppRepository.load(this);
         int cardW = Md.dp(this, 500);
         int cardH = Md.dp(this, 240);
@@ -190,7 +182,7 @@ public class MainActivity extends Activity {
         }
         mediaSessions = new MediaSessions(this, this::onMedia);
 
-        // The custom three-up wheel, floating without a background.
+        // App wheel.
         wheelView = new AppWheelView(this);
         wheelView.setApps(apps, iconCache, getPackageManager());
         int wheelW = Md.dp(this, 720);
@@ -212,11 +204,7 @@ public class MainActivity extends Activity {
         root.addView(view, lp);
     }
 
-    /**
-     * Re-queries installed apps. The HOME activity is singleTask and is not
-     * recreated when the user installs an app and presses Home, so the list
-     * has to be reloaded on every resume; the wheel keeps its selection.
-     */
+    /** Reload apps on resume; HOME is singleTask and survives installs. */
     private void refreshApps() {
         if (wheelView == null) {
             return;

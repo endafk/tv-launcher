@@ -8,7 +8,7 @@ import android.graphics.drawable.Drawable;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Per-package, per-size app icon cache. Never loads the same icon twice. */
+/** Per-package, per-size icon cache. */
 public final class IconCache {
     private final Map<String, Bitmap> cache = new HashMap<>();
 

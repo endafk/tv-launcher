@@ -1,6 +1,6 @@
 package io.github.endafk.tvlauncher;
 
-/** Wrap-around index maths for the three-up app wheel. */
+/** Wrap-around index helper for the app wheel. */
 public final class WheelIndex {
     public static int next(int index, int count, int delta) {
         if (count <= 0) {

@@ -7,10 +7,7 @@ import android.graphics.RectF;
 import android.util.TypedValue;
 import android.view.View;
 
-/**
- * The Pixel At a Glance pill, two lines: the greeting and weather icon on top,
- * the date beneath, on a dynamic Material You tonal background.
- */
+/** Greeting, weather and date pill. */
 public class PixelAtAGlance extends View {
     private static final float PAD = 30f;
     private static final float HEIGHT = 120f;

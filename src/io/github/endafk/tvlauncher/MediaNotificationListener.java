@@ -6,14 +6,7 @@ import android.service.notification.NotificationListenerService;
 import android.service.notification.StatusBarNotification;
 import android.util.Log;
 
-/**
- * Notification-listener fallback for unprivileged installs.
- *
- * Once the user grants notification access (or the installer grants it via
- * adb), the framework allows this listener to read active media sessions.
- * Playback notifications are also parsed directly for apps that post media
- * controls without exposing a MediaSession.
- */
+/** Notification access fallback for reading media sessions. */
 public final class MediaNotificationListener extends NotificationListenerService {
     private static final String TAG = "TVLauncherMedia";
 
@@ -56,8 +49,7 @@ public final class MediaNotificationListener extends NotificationListenerService
         if (!media) {
             return;
         }
-        // Active MediaSessions carry live state and artwork; only use the
-        // notification as a fallback when no session is playing.
+        // Prefer active sessions; use notifications only as fallback.
         if (MediaAccess.hasPlayingSession(this)) {
             return;
         }

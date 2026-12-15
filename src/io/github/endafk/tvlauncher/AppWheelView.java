@@ -17,6 +17,7 @@ import android.graphics.RadialGradient;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Shader;
+import android.graphics.Typeface;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.TextPaint;
@@ -29,16 +30,12 @@ import android.view.animation.DecelerateInterpolator;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * The custom five-up app scroll (centre, two side icons and two tiny outer
- * icons): a wrapping carousel of app tiles driven by the D-pad.
- */
+/** Wrapping five-icon app wheel with a three-letter alphabet index. */
 public class AppWheelView extends View {
     private static final long REPEAT_DELAY = 300;
     private static final long REPEAT_INTERVAL = 120;
     private static final float SPACING_DP = 165f;
-    // Outer icon centre offset from the middle: the free gap is split 40/60,
-    // giving ~22dp to the side icon and ~34dp to the chevron.
+    // Split the free gap 40/60 between the side icon and the chevron.
     private static final float OUTER_DP = 258f;
     private static final float TILE_DP = 140f;
     static final float CORE_HEIGHT_DP = 210f;
@@ -46,13 +43,11 @@ public class AppWheelView extends View {
     private static final float ALPHABET_Y_DP = 222f;
     private static final float ALPHABET_SPACING_DP = 52f;
     private static final char[] ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ#".toCharArray();
-    private static final android.graphics.Typeface ALPHABET_BOLD =
-            android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD);
+    private static final Typeface ALPHABET_BOLD = Typeface.create("sans-serif", Typeface.BOLD);
 
     private final Paint tilePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint iconPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint letterPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint focusPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint chevronPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint edgePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -88,9 +83,6 @@ public class AppWheelView extends View {
         super(context);
         setFocusable(true);
         setClickable(false);
-        focusPaint.setStyle(Paint.Style.STROKE);
-        focusPaint.setStrokeWidth(Md.dpf(context, 3));
-        focusPaint.setColor(Md.PRIMARY);
         chevronPaint.setStyle(Paint.Style.STROKE);
         chevronPaint.setStrokeWidth(Md.dpf(context, 9));
         chevronPaint.setStrokeCap(Paint.Cap.ROUND);
@@ -127,10 +119,7 @@ public class AppWheelView extends View {
         invalidate();
     }
 
-    /**
-     * Replaces the app list while keeping the currently selected app selected,
-     * so a refresh after an install/uninstall does not jump back to the start.
-     */
+    /** Replace the app list while keeping the selected app. */
     public void updateApps(List<AppEntry> values, IconCache iconCache, PackageManager pm) {
         AppEntry selected = currentApp();
         ComponentName component = selected == null ? null : selected.component;
@@ -152,11 +141,7 @@ public class AppWheelView extends View {
         return apps.isEmpty() ? null : apps.get(Math.min(current, apps.size() - 1));
     }
 
-    /**
-     * Builds the unique sorted initials and maps each app to its letter group,
-     * so apps that share an initial stay on the same letter instead of
-     * repeating it in the alphabet wheel.
-     */
+    /** Group apps by unique initial so the alphabet wheel never repeats a letter. */
     private void recomputeInitials() {
         int n = apps.size();
         int[] letterOfApp = new int[n];
@@ -258,8 +243,7 @@ public class AppWheelView extends View {
         if (app == null || app.launchIntent == null) {
             return;
         }
-        // Launchers must start apps in their own task; some apps (e.g. those
-        // with a splash screen) abort when started inside the HOME task.
+        // Launch in its own task; some apps break when started in the HOME task.
         Intent intent = new Intent(app.launchIntent)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try {
@@ -407,13 +391,7 @@ public class AppWheelView extends View {
         drawAlphabet(canvas, w, base);
     }
 
-    /**
-     * Three-letter alphabet wheel below the bold indicator bar. One letter per
-     * unique initial scrolls in lockstep with the app wheel: apps sharing an
-     * initial keep the wheel steady, and it rolls only when the initial
-     * changes. Letters stay on a straight baseline; the centre letter is 120%
-     * size and bold, with the neighbours closer and slightly faded.
-     */
+    /** Three-letter alphabet index: still within a letter group, rolling when it changes. */
     private void drawAlphabet(Canvas canvas, int w, float base) {
         int count = apps.size();
         int groups = uniqueLetters.length;
@@ -545,10 +523,7 @@ public class AppWheelView extends View {
         }
     }
 
-    /**
-     * Horizontal offset for a slot distance. The two outer (tiny) icons sit
-     * between the side icons and the fixed chevrons at 30dp from each edge.
-     */
+    /** Horizontal offset for a slot; outer icons sit between the side icons and chevrons. */
     private float slotOffset(float dist, float spacing) {
         float abs = Math.abs(dist);
         float sign = dist < 0f ? -1f : 1f;

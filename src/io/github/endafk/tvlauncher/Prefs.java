@@ -86,10 +86,7 @@ public final class Prefs {
                 hours.toArray(new Weather.Hour[0]));
     }
 
-    /**
-     * Writes synchronously with commit(), not apply(), so the last watched item
-     * is already on disk if the device is powered off right after playback.
-     */
+    /** Commit so the cached item survives an immediate shutdown. */
     public static void cacheContinue(Context context, MediaSessions.Info info) {
         prefs(context).edit()
                 .putString(KEY_CONTINUE_PACKAGE, info.packageName)

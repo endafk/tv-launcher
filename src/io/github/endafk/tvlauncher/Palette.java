@@ -1,10 +1,6 @@
 package io.github.endafk.tvlauncher;
 
-/**
- * Pure-Java dynamic Material You palette. Picks the dominant saturated hue of
- * the wallpaper and derives the dark-theme primary/tertiary roles from it. No
- * Android dependencies, so it is unit-testable on a plain JVM.
- */
+/** Wallpaper-derived Material You palette. Plain Java so it is JVM-testable. */
 public final class Palette {
     private static final int[] BASELINE = {
             0xFFD0BCFF, // primary

@@ -17,10 +17,7 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-/**
- * Continue Watching card: artwork, title, app/state, and a progress bar. It is
- * hidden when no media session is available and launches the owning app on OK.
- */
+/** Continue Watching card: artwork, title, state and progress. */
 public final class ContinueCard extends MaterialSurface {
     private final TextView label;
     private final TextView title;
@@ -117,10 +114,7 @@ public final class ContinueCard extends MaterialSurface {
         setVisibility(VISIBLE);
     }
 
-    /**
-     * Shown on unprivileged installs until notification access is granted, so
-     * Continue Watching works without root or an installer script.
-     */
+    /** Prompt shown when notification access is missing. */
     public void showSetup() {
         setup = true;
         info = null;
@@ -183,7 +177,7 @@ public final class ContinueCard extends MaterialSurface {
         return info;
     }
 
-    /** Rounded center-cropped artwork, with a play glyph fallback. */
+    /** Center-cropped artwork with a play glyph fallback. */
     private static final class ArtworkView extends View {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);

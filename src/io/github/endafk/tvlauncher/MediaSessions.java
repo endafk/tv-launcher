@@ -13,19 +13,11 @@ import android.util.Log;
 
 import java.util.List;
 
-/**
- * Continue Watching source: reads the active media sessions and reports the
- * most relevant video session. Prefers a playing session, then any with
- * metadata. Works with MEDIA_CONTENT_CONTROL (system install) or with this
- * app's notification listener access (normal install).
- */
+/** Reads active media sessions for Continue Watching. */
 public final class MediaSessions {
     private static final String TAG = "TVLauncherMedia";
 
-    /**
-     * Packages whose MediaSession mirrors a remote device (KDE Connect) or is
-     * not media playback; these must never become the last-watched card.
-     */
+    /** Remote/mirrored or non-media sessions to ignore. */
     static boolean isIgnoredPackage(Context context, String pkg) {
         if (pkg == null || pkg.isEmpty() || pkg.equals(context.getPackageName())) {
             return true;
@@ -95,10 +87,7 @@ public final class MediaSessions {
         this.listener = listener;
     }
 
-    /**
-     * Starts or re-checks media access. Safe to call on every resume: if access
-     * was granted while the launcher was paused, the listener is registered now.
-     */
+    /** Start or refresh access; safe to call on resume. */
     public void start() {
         manager = MediaAccess.manager(context);
         if (manager == null) {
@@ -181,8 +170,7 @@ public final class MediaSessions {
             } else if (matches(cached, info)) {
                 rank = 1;
             } else {
-                // Paused leftovers from unrelated apps must not replace the
-                // last thing that actually played.
+                // Ignore paused sessions from other apps.
                 continue;
             }
             if (bestInfo == null || rank > bestRank

@@ -12,14 +12,7 @@ import android.provider.Settings;
 
 import java.util.List;
 
-/**
- * Resolves how the launcher is allowed to read other apps' media sessions.
- *
- * Privileged/system installs (MEDIA_CONTENT_CONTROL) need no user action.
- * Any other install can use this app's NotificationListenerService: once
- * notification access is granted, the framework lets that listener read the
- * active media sessions.
- */
+/** Checks whether media sessions are readable via privileged permission or notification access. */
 final class MediaAccess {
     static final int NONE = 0;
     static final int PRIVILEGED = 1;
@@ -43,7 +36,7 @@ final class MediaAccess {
         return mode(context) != NONE;
     }
 
-    /** The ComponentName argument for MediaSessionManager, or null for privileged access. */
+    /** MediaSessionManager argument, or null for privileged access. */
     static ComponentName sessionListenerArg(Context context, int mode) {
         return mode == NOTIFICATION_LISTENER ? listenerComponent(context) : null;
     }

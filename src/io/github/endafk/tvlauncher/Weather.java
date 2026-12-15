@@ -20,11 +20,7 @@ import java.net.URLEncoder;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/**
- * Keyless weather from Open-Meteo. By default the location is resolved
- * automatically from the public IP, so the user never has to enter a city.
- * An optional city override can be stored with the {@code weather_city} extra.
- */
+/** Keyless weather from IP geolocation and Open-Meteo. */
 public final class Weather {
     private static final String TAG = "TVLauncherWeather";
     private static final ExecutorService EXEC = Executors.newSingleThreadExecutor();

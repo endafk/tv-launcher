@@ -7,11 +7,7 @@ import android.graphics.RectF;
 import android.view.View;
 import android.widget.FrameLayout;
 
-/**
- * A Material 3 surface: filled rounded container with tonal elevation, an
- * optional outline, a pressed state layer and a primary focus ring. Replaces
- * the glass panels for every widget.
- */
+/** Rounded Material surface with optional outline and focus ring. */
 public class MaterialSurface extends FrameLayout {
     private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint strokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);

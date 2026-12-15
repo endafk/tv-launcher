@@ -20,12 +20,7 @@ import android.util.Log;
 
 import java.util.List;
 
-/**
- * Lightweight background watcher for Continue Watching. It polls the active
- * media sessions and records whatever is actually playing. When nothing is
- * playing it leaves the stored record untouched, so a video that was closed
- * gracefully stays on the home screen.
- */
+/** Polls playing media sessions and stores the last watched item. */
 public final class WatchService extends Service {
     private static final String TAG = "TVLauncherWatch";
     private static final String CHANNEL_ID = "continue_watching";
@@ -34,7 +29,6 @@ public final class WatchService extends Service {
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private MediaSessionManager manager;
-    private ComponentName listenerArg;
     private boolean registered;
 
     private final MediaSessionManager.OnActiveSessionsChangedListener listener =
@@ -74,9 +68,9 @@ public final class WatchService extends Service {
             stopSelf();
             return;
         }
-        listenerArg = MediaAccess.sessionListenerArg(this, mode);
+        ComponentName arg = MediaAccess.sessionListenerArg(this, mode);
         try {
-            manager.addOnActiveSessionsChangedListener(listener, listenerArg);
+            manager.addOnActiveSessionsChangedListener(listener, arg);
             registered = true;
         } catch (Throwable t) {
             Log.e(TAG, "cannot register session listener", t);

@@ -3,7 +3,7 @@ package io.github.endafk.tvlauncher;
 import android.content.ComponentName;
 import android.content.Intent;
 
-/** One launchable app in the wheel and the Featured App picker. */
+/** One launchable app. */
 public final class AppEntry {
     public final String packageName;
     public final String label;

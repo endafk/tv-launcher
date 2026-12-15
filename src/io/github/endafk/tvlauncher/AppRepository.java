@@ -18,10 +18,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Discovers the user-facing launchable apps, excludes the Zen/Zeasn/vendor
- * internals defined in the spec, de-duplicates by package and sorts A–Z.
- */
+/** Launchable apps, de-duplicated by package and sorted A-Z. */
 public final class AppRepository {
     private static final Set<String> EXCLUDED = new HashSet<>(Arrays.asList(
             "com.oneterra.litelauncher",
