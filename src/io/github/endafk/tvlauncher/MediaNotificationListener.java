@@ -43,8 +43,7 @@ public final class MediaNotificationListener extends NotificationListenerService
             return;
         }
         String pkg = sbn.getPackageName();
-        if (pkg == null || pkg.isEmpty() || pkg.equals(getPackageName())
-                || "android".equals(pkg) || "com.android.systemui".equals(pkg)) {
+        if (MediaSessions.isIgnoredPackage(this, pkg)) {
             return;
         }
         Notification notification = sbn.getNotification();
@@ -86,6 +85,14 @@ public final class MediaNotificationListener extends NotificationListenerService
         if (progress >= 0 && max > 0) {
             position = progress;
             duration = max;
+        }
+        MediaSessions.Info cached = Prefs.cachedContinue(this);
+        boolean matchesCached = cached != null && cached.packageName.equals(pkg)
+                && cached.title.equals(label);
+        boolean ongoing = sbn.isOngoing()
+                || (notification.flags & Notification.FLAG_ONGOING_EVENT) != 0;
+        if (!ongoing && !matchesCached) {
+            return;
         }
         Prefs.cacheContinue(this, new MediaSessions.Info(
                 pkg, label, "", null, position, duration, true));

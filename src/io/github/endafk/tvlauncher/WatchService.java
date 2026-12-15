@@ -140,6 +140,9 @@ public final class WatchService extends Service {
                 return;
             }
             for (MediaController controller : sessions) {
+                if (MediaSessions.isIgnoredPackage(this, controller.getPackageName())) {
+                    continue;
+                }
                 PlaybackState state = controller.getPlaybackState();
                 if (state == null) {
                     continue;

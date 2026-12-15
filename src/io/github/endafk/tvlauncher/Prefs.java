@@ -30,7 +30,7 @@ public final class Prefs {
     }
 
     public static void setWeatherCity(Context context, String city) {
-        prefs(context).edit().putString(KEY_WEATHER_CITY, city == null ? "" : city).apply();
+        prefs(context).edit().putString(KEY_WEATHER_CITY, city == null ? "" : city).commit();
     }
 
     public static void cacheWeather(Context context, Weather.Info info) {
@@ -51,7 +51,7 @@ public final class Prefs {
                 .putFloat(KEY_CACHE_HIGH, (float) info.highC)
                 .putFloat(KEY_CACHE_LOW, (float) info.lowC)
                 .putString(KEY_CACHE_HOURS, hours.toString())
-                .apply();
+                .commit();
     }
 
     public static Weather.Info cachedWeather(Context context) {
@@ -86,6 +86,10 @@ public final class Prefs {
                 hours.toArray(new Weather.Hour[0]));
     }
 
+    /**
+     * Writes synchronously with commit(), not apply(), so the last watched item
+     * is already on disk if the device is powered off right after playback.
+     */
     public static void cacheContinue(Context context, MediaSessions.Info info) {
         prefs(context).edit()
                 .putString(KEY_CONTINUE_PACKAGE, info.packageName)
@@ -93,7 +97,7 @@ public final class Prefs {
                 .putLong(KEY_CONTINUE_POSITION, info.positionMs)
                 .putLong(KEY_CONTINUE_DURATION, info.durationMs)
                 .putLong(KEY_CONTINUE_UPDATED, System.currentTimeMillis())
-                .apply();
+                .commit();
     }
 
     public static MediaSessions.Info cachedContinue(Context context) {

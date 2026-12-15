@@ -237,8 +237,13 @@ public class MainActivity extends Activity {
             }
             return;
         }
+        MediaSessions.Info cached = Prefs.cachedContinue(this);
+        boolean sameAsCached = cached != null
+                && cached.packageName.equals(info.packageName)
+                && cached.title.equals(info.title);
         if (info.title != null && !info.title.trim().isEmpty()
-                && !info.title.equals(info.packageName)) {
+                && !info.title.equals(info.packageName)
+                && (info.playing || sameAsCached)) {
             Prefs.cacheContinue(this, info);
         }
         showContinue(info, true);

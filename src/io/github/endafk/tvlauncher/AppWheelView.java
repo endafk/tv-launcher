@@ -40,6 +40,7 @@ public class AppWheelView extends View {
     private static final long REPEAT_DELAY = 300;
     private static final long REPEAT_INTERVAL = 120;
     private static final float SPACING_DP = 165f;
+    private static final float OUTER_DP = 280f;
     private static final float TILE_DP = 140f;
 
     private final Paint tilePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -319,7 +320,7 @@ public class AppWheelView extends View {
         for (int k = -3; k <= 3; k++) {
             float dist = k - frac;
             float abs = Math.abs(dist);
-            if (abs > 2.35f) {
+            if (abs > 2.8f) {
                 continue;
             }
             int index = WheelIndex.next(floor + k, apps.size(), 0);
@@ -327,13 +328,20 @@ public class AppWheelView extends View {
                 continue;
             }
             AppEntry app = apps.get(index);
-            float scale = 1f - 0.36f * Math.min(2f, abs);
-            float alpha = abs <= 1f ? 1f : Math.max(0f, (1.8f - abs) / 0.8f);
+            float scale = 1f - 0.34f * Math.min(2f, abs);
+            float alpha;
+            if (abs <= 1f) {
+                alpha = 1f;
+            } else if (abs <= 2f) {
+                alpha = 1f - 0.35f * (abs - 1f);
+            } else {
+                alpha = Math.max(0f, 0.65f * (2.8f - abs) / 0.8f);
+            }
             if (alpha < 0.05f) {
                 continue;
             }
             float size = baseSize * scale;
-            float x = cx + dist * spacing;
+            float x = cx + slotOffset(dist, spacing);
             if (abs < 0.01f) {
                 centerX = x;
                 centerSize = size;
@@ -391,6 +399,25 @@ public class AppWheelView extends View {
             canvas.drawText(label.toString(), x,
                     y + size / 2f + Md.dpf(getContext(), center ? 30 : 24), labelPaint);
         }
+    }
+
+    /**
+     * Horizontal offset for a slot distance. The two outer (tiny) icons sit
+     * between the side icons and the fixed chevrons at 30dp from each edge.
+     */
+    private float slotOffset(float dist, float spacing) {
+        float abs = Math.abs(dist);
+        float sign = dist < 0f ? -1f : 1f;
+        float outer = Md.dpf(getContext(), OUTER_DP);
+        float offset;
+        if (abs <= 1f) {
+            offset = abs * spacing;
+        } else if (abs <= 2f) {
+            offset = spacing + (abs - 1f) * (outer - spacing);
+        } else {
+            offset = outer + (abs - 2f) * spacing;
+        }
+        return sign * offset;
     }
 
     private void chevron(Canvas canvas, float x, float y, boolean right) {

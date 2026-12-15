@@ -22,6 +22,21 @@ import java.util.List;
 public final class MediaSessions {
     private static final String TAG = "TVLauncherMedia";
 
+    /**
+     * Packages whose MediaSession mirrors a remote device (KDE Connect) or is
+     * not media playback; these must never become the last-watched card.
+     */
+    static boolean isIgnoredPackage(Context context, String pkg) {
+        if (pkg == null || pkg.isEmpty() || pkg.equals(context.getPackageName())) {
+            return true;
+        }
+        return "android".equals(pkg)
+                || "com.android.systemui".equals(pkg)
+                || "com.android.bluetooth".equals(pkg)
+                || "org.kde.kdeconnect_tp".equals(pkg)
+                || "com.oneterra.kdeconnecttv".equals(pkg);
+    }
+
     public static final class Info {
         public final String packageName;
         public final String title;
@@ -153,17 +168,30 @@ public final class MediaSessions {
 
         MediaController best = null;
         Info bestInfo = null;
+        int bestRank = -1;
+        Info cached = Prefs.cachedContinue(context);
         for (MediaController candidate : sessions) {
             Info info = read(candidate);
             if (info == null) {
                 continue;
             }
-            if (bestInfo == null || (info.playing && !bestInfo.playing)
-                    || (!bestInfo.playing && info.durationMs > 0 && bestInfo.durationMs == 0)) {
+            int rank;
+            if (info.playing) {
+                rank = 2;
+            } else if (matches(cached, info)) {
+                rank = 1;
+            } else {
+                // Paused leftovers from unrelated apps must not replace the
+                // last thing that actually played.
+                continue;
+            }
+            if (bestInfo == null || rank > bestRank
+                    || (rank == bestRank && info.durationMs > 0 && bestInfo.durationMs == 0)) {
                 best = candidate;
                 bestInfo = info;
+                bestRank = rank;
             }
-            if (info.playing) {
+            if (rank == 2) {
                 break;
             }
         }
@@ -184,8 +212,17 @@ public final class MediaSessions {
         deliver(bestInfo);
     }
 
+    private static boolean matches(Info cached, Info info) {
+        return cached != null && info != null
+                && cached.packageName.equals(info.packageName)
+                && cached.title.equals(info.title);
+    }
+
     private Info read(MediaController session) {
         try {
+            if (isIgnoredPackage(context, session.getPackageName())) {
+                return null;
+            }
             MediaMetadata metadata = session.getMetadata();
             PlaybackState state = session.getPlaybackState();
             if (metadata == null && state == null) {
