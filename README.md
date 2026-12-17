@@ -10,7 +10,7 @@ Measured on a 1 GB Hi3751V350 Android TV (Android 14):
 
 | APK | Memory (PSS) | Idle CPU |
 | --- | --- | --- |
-| ~285 KB | ~24 MB | <2% |
+| ~285 KB | ~24 MB | <1% |
 
 ## Features
 
